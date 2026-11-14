@@ -75,14 +75,14 @@
     },
     "blind": {
       "type": "boolean",
-      "description": "True when the persona was given no prior encounter of its own. Blind reads avoid anchoring; informed reads answer whether something improved. Never mix them silently."
+      "description": "True when the persona was shown no prior encounters, including other participants' positions. Exposure is independent of the persona's own-history recall scope."
     },
     "prior_encounters_shown": {
       "type": "array",
       "items": {
         "type": "string"
       },
-      "description": "encounter_ids the persona was allowed to read. Empty when blind."
+      "description": "encounter_ids actually shown, whether own history or other participants' positions. Empty when blind. Dispatch permission does not change what was seen."
     },
     "conditions": {
       "type": "object",
