@@ -56,6 +56,10 @@ persona recall <persona_id> [--artifact <slug>] [--project <name>]
 
 # a panel as a durable object you can open months later
 persona run new "<question>" --artifact <slug> --version <v> --personas id1,id2
+# one-off reviewers: pass full persona objects; each is saved as a temporary
+# persona (recall none, tagged ad-hoc) and hidden from list/search/selection
+persona run new "<question>" --artifact <slug> --version <v> --ad-hoc <personas.json|->
+persona list --include-temporary          # show them anyway
 persona run list | show <run_id> | report <run_id> | close <run_id> [--synthesis <file|->]
 
 # what a persona has SEEN — written by the persona before it returns

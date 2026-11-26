@@ -25,7 +25,7 @@ import { readFileSync, existsSync } from "node:fs";
 import {
   libraryHome, SCHEMA_VERSION,
   listPersonas, getPersona, savePersona, removePersona, archivePersona,
-  searchPersonas, validatePersona, withSaveDefaults, evidenceId,
+  searchPersonas, validatePersona, withSaveDefaults, evidenceId, saveTemporaryPersonas,
   listRosters, getRoster, saveRoster, removeRoster,
 } from "../lib/library.mjs";
 import {
@@ -424,6 +424,7 @@ function cmdList(flags) {
   if (flags.role) filters.role = flags.role;
   if (flags.tag) filters.tag = flags.tag;
   if (flags.assists && flags.assists !== true) filters.assists = flags.assists;
+  if (flags["include-temporary"]) filters.includeTemporary = true;
   const rows = listPersonas(filters);
   if (flags.json) return out({ count: rows.length, personas: rows }, true);
   if (!rows.length) return process.stdout.write("No saved personas. Generate with `persona new`.\n");
@@ -772,12 +773,30 @@ function cmdRun(positional, flags) {
 
   if (sub === "new") {
     const request = rest.join(" ").trim();
-    if (!request) die('usage: persona run new "<request>" --artifact <slug> [--label ".."] [--version ".."] [--personas id1,id2] [--level low|medium|high]');
+    if (!request) die('usage: persona run new "<request>" --artifact <slug> [--label ".."] [--version ".."] [--personas id1,id2] [--ad-hoc <personas.json|->] [--level low|medium|high]');
     if (!flags.artifact) die("--artifact <slug> is required");
     if (!flags.version) die("--version <v> is required — freeze the artifact before a panel sees it");
     const roster = flags.personas ? String(flags.personas).split(",").map((x) => x.trim()).filter(Boolean) : [];
-    if (!roster.length) die("--personas id1,id2 is required — a run records who was on the panel");
     for (const id of roster) if (!getPersona(id)) die(`persona not found in the library: ${id}`);
+    // One-off reviewers: full persona objects saved as temporary personas for
+    // this run only, so the run still records exactly who was on the panel.
+    if (flags["ad-hoc"]) {
+      if (flags["ad-hoc"] === true) die("--ad-hoc needs a JSON file path or - for stdin");
+      let inputs;
+      try {
+        inputs = JSON.parse(readInputFile(flags["ad-hoc"]));
+      } catch (e) {
+        die(`--ad-hoc is not valid JSON: ${e.message}`);
+      }
+      try {
+        for (const p of saveTemporaryPersonas(inputs, { artifactSlug: flags.artifact })) {
+          if (!roster.includes(p.id)) roster.push(p.id);
+        }
+      } catch (e) {
+        die(e.message);
+      }
+    }
+    if (!roster.length) die("--personas id1,id2 or --ad-hoc <personas.json> is required — a run records who was on the panel");
 
     let run;
     try {

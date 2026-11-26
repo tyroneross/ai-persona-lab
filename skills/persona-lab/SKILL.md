@@ -432,6 +432,13 @@ persona run new "<the question the panel is judging>" \
   --artifact <slug> --label "<label>" --version <frozen-version> \
   --personas id1,id2,id3 [--level medium]
 
+# panel of one-off reviewers that are not in the library: give their full
+# persona objects (scenarios required; synthetic evidence is added). They are
+# saved as temporary personas, recorded on the roster, and kept out of later
+# listings and panel selection.
+persona run new "<question>" --artifact <slug> --version <frozen-version> \
+  --ad-hoc panel.json [--personas id1] [--level medium]
+
 # each persona writes its encounter against the run
 persona encounter new <persona_id> --run <run_id> --artifact <slug> --version <v>
 
