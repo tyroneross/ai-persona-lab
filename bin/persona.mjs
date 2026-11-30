@@ -37,7 +37,7 @@ import {
 } from "../lib/runs.mjs";
 import { saveRecommendationPacket, prepareRecommendationPacket, listRecommendationPackets, latestRecommendationPacket } from "../lib/recommendations.mjs";
 import {
-  checkRecallRequest, buildRecallBriefing, renderRecallBriefing,
+  checkInformedRequest, buildRecallBriefing, renderRecallBriefing,
   personaRecall, personaLifespan, permittedEncounters,
 } from "../lib/recall.mjs";
 import { ROLE_LIBRARY, DEFAULT_CRITIQUE_LENSES, selectRoles, findRole, isAdversarial } from "../lib/roles.mjs";
@@ -627,7 +627,7 @@ function cmdEncounter(positional, flags) {
         artifact: flags.artifact,
         project: flags.project || runRec?.artifact?.project,
       };
-      const verdict = checkRecallRequest(persona, informed, ctx);
+      const verdict = checkInformedRequest(persona, informed, ctx);
       if (!verdict.ok) {
         die(`recall refused:\n- ${verdict.errors.join("\n- ")}\n\n` +
             `Permitted in scope "${personaRecall(persona)}": ` +
@@ -644,7 +644,6 @@ function cmdEncounter(positional, flags) {
         version: flags.version || undefined,
         frozen: Boolean(flags.version),
       },
-      blind: informed.length === 0,
       prior: informed,
       viewports: flags.viewports ? String(flags.viewports).split(",").map((x) => x.trim()).filter(Boolean) : undefined,
       driver: flags.driver || undefined,
@@ -685,20 +684,9 @@ function cmdEncounter(positional, flags) {
     const saved = [];
     for (const e of items) {
       try {
-        // The gate belongs here too: a scaffold can be hand-edited between
-        // `encounter new` and `encounter save`, and an anchored first look
-        // cannot be un-anchored after the fact.
-        if (e.blind === false && Array.isArray(e.prior_encounters_shown) && e.prior_encounters_shown.length) {
-          const pers = getPersona(e.persona_id);
-          if (pers) {
-            const runRec = e.run_id ? readRun(e.run_id) : null;
-            const v = checkRecallRequest(pers, e.prior_encounters_shown, {
-              artifact: e.artifact?.slug,
-              project: e.artifact?.project || runRec?.artifact?.project,
-            });
-            if (!v.ok) die(`recall refused for ${e.encounter_id}:\n- ${v.errors.join("\n- ")}`);
-          }
-        }
+        // Dispatch permissions cannot undo actual exposure. Save what was
+        // shown even if dispatch violated recall; validateEncounter rejects
+        // a blind claim paired with prior positions.
         if (e.run_id) {
           const target = readRun(e.run_id);
           const reason = !target ? 'run not found' : target.status !== 'open' ? 'run is closed' : encounterMembershipProblem(target, e);
