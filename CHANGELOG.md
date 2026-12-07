@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/tyroneross/ai-persona-lab/compare/persona-lab-v0.10.0...persona-lab-v0.11.0) (2026-11-30)
+
+
+### Features
+
+* record panels of one-off reviewers with run new --ad-hoc ([ca5dd2b](https://github.com/tyroneross/ai-persona-lab/commit/ca5dd2b3552e97caabdfccdef4edad0444d726a1))
+
 ## [0.10.0](https://github.com/tyroneross/ai-persona-lab/compare/persona-lab-v0.9.0...persona-lab-v0.10.0) (2026-10-05)
 
 
